@@ -1,19 +1,18 @@
 UC01 — Criar conta
 UC02 — Realizar login
-UC03 — Configurar saldo inicial
+UC03 — Configurar e ajustar saldo
 UC04 — Cadastrar receita
 UC05 — Editar receita
 UC06 — Excluir receita
 UC07 — Cadastrar despesa
 UC08 — Editar despesa
 UC09 — Excluir despesa
-UC10 — Consultar saldo
-UC11 — Criar categoria
-UC12 — Configurar recorrência
-UC13 — Cadastrar movimentação parcelada
-UC14 — Consultar agenda financeira
-UC15 — Consultar relatório
-UC16 — Visualizar gráficos
+UC10 — Gerenciar categorias
+UC11 — Consultar e visualizar movimentações
+UC12 — Consultar relatórios financeiros
+UC13 — Visualizar dashboard financeiro
+UC14 — Gerenciar recorrências
+UC15 — Gerenciar parcelamentos
 
 # UC01 — Criar Conta
 
@@ -412,6 +411,13 @@ Permitir que o usuário visualize e ajuste manualmente o saldo da sua conta fina
 3. Sistema impede o registro do ajuste.
 4. Sistema solicita o preenchimento do motivo.
 
+### A5 — Redefinir saldo para zero
+
+1. Usuário informa R$ 0,00 como novo saldo.
+2. Sistema aceita o valor normalmente.
+3. Sistema registra o ajuste no histórico.
+4. Sistema atualiza o saldo apresentado no dashboard.
+
 ---
 
 ## 7. Comportamento do Saldo
@@ -438,6 +444,8 @@ Novo saldo apresentado: R$ 2.000,00
 ```
 
 As movimentações existentes permanecem armazenadas.
+
+Toda conta financeira é criada automaticamente com saldo de R$ 0,00 (RB23). Este é o fluxo pelo qual o usuário define ou corrige esse valor de referência posteriormente, informando o saldo que já possuía antes de começar a registrar suas movimentações no sistema.
 
 ---
 
@@ -469,6 +477,9 @@ Data: 10/08/2026 14:30
 
 **RB02 — Saldo inicial**
 Toda conta financeira deve possuir um saldo inicial, sendo R$ 0,00 o valor padrão.
+
+**RB23 — Saldo inicial padrão**
+Toda nova conta financeira deve iniciar com saldo de R$ 0,00.
 
 **RB03 — Receita aumenta o saldo**
 Receitas devem aumentar o saldo financeiro conforme suas regras de processamento.
@@ -2232,6 +2243,2407 @@ O usuário somente poderá excluir despesas pertencentes à sua própria conta.
 ## 12. Requisitos Não Funcionais Relacionados
 
 * **RNF02 — Privacidade**
+* **RNF03 — Integridade**
+* **RNF04 — Validação**
+* **RNF06 — Manutenibilidade**
+* **RNF07 — Escalabilidade**
+* **RNF08 — Desempenho**
+* **RNF09 — Persistência**
+* **RNF10 — Rastreabilidade**
+
+# UC10 — Gerenciar Categorias
+
+## 1. Identificação
+
+**Ator principal:** Usuário
+
+**Objetivo:**
+Permitir que o usuário visualize, crie, edite e exclua categorias utilizadas para organizar suas receitas e despesas.
+
+---
+
+## 2. Pré-condições
+
+* O usuário deve estar autenticado.
+* O usuário deve possuir uma conta financeira.
+* O sistema deve possuir categorias pré-definidas ou permitir a criação de categorias personalizadas.
+
+---
+
+## 3. Pós-condições
+
+* Uma categoria pode ser criada, editada ou excluída.
+* As categorias ficam disponíveis nos formulários de receitas e despesas.
+* Categorias excluídas deixam de aparecer para novos lançamentos.
+* Movimentações que utilizavam uma categoria excluída passam para "Sem categoria".
+
+---
+
+## 4. Categorias Pré-definidas
+
+O sistema deverá possuir categorias pré-definidas inicialmente.
+
+### Receitas
+
+* Salário
+* Freelancer
+* Investimentos
+
+### Despesas
+
+* Aluguel
+* Alimentação
+* Assinaturas
+
+As categorias pré-definidas poderão ser excluídas pelo usuário.
+
+O usuário não poderá alterar o nome das categorias pré-definidas.
+
+---
+
+## 5. Dados de Entrada
+
+Ao criar uma categoria, o usuário poderá definir os dados de acordo com sua preferência.
+
+| Campo        | Obrigatório | Regra                             |
+| ------------ | ----------- | --------------------------------- |
+| Nome         | Sim         | Deve ser informado                |
+| Tipo         | Sim         | Receita, Despesa ou ambos         |
+| Ícone        | Não         | Opcional                          |
+| Outros dados | Não         | Podem ser adicionados futuramente |
+
+---
+
+## 6. Fluxo Principal — Criar Categoria
+
+1. Usuário acessa o formulário de criação de receita ou despesa.
+2. Usuário seleciona a opção para adicionar uma nova categoria.
+3. Sistema apresenta os campos disponíveis.
+4. Usuário informa o nome da categoria.
+5. Usuário define o tipo da categoria.
+6. Usuário pode adicionar um ícone ou outras informações disponíveis.
+7. Usuário confirma a criação.
+8. Sistema valida os dados.
+9. Sistema verifica se existe uma categoria com o mesmo nome.
+10. Caso exista, sistema apresenta um alerta informando a duplicidade.
+11. Usuário pode decidir se deseja continuar.
+12. Sistema cria a categoria.
+13. Sistema disponibiliza a nova categoria para utilização.
+14. Sistema informa que a categoria foi criada com sucesso.
+
+---
+
+## 7. Fluxos Alternativos
+
+### A1 — Categoria duplicada
+
+1. Usuário informa um nome já utilizado.
+2. Sistema identifica a duplicidade.
+3. Sistema apresenta um card ou alerta informando que já existe uma categoria com aquele nome.
+4. Usuário pode decidir se deseja continuar.
+5. Caso confirme, sistema permite a criação da categoria duplicada.
+
+Exemplo:
+
+> ⚠️ Já existe uma categoria chamada "Mercado".
+
+A duplicidade não impede obrigatoriamente a criação.
+
+---
+
+### A2 — Nome não informado
+
+1. Usuário tenta criar uma categoria sem informar o nome.
+2. Sistema impede a criação.
+3. Sistema informa que o nome é obrigatório.
+4. Usuário informa o nome.
+5. O fluxo retorna para a validação.
+
+---
+
+### A3 — Editar categoria personalizada
+
+1. Usuário seleciona uma categoria personalizada.
+2. Usuário seleciona a opção "Editar".
+3. Sistema apresenta os dados atuais.
+4. Usuário altera os dados desejados.
+5. Usuário confirma.
+6. Sistema valida os dados.
+7. Sistema atualiza a categoria.
+8. Sistema informa que a categoria foi atualizada com sucesso.
+
+---
+
+### A4 — Tentativa de editar categoria pré-definida
+
+1. Usuário seleciona uma categoria pré-definida.
+2. Usuário tenta alterar seu nome.
+3. Sistema impede a alteração do nome.
+4. Sistema informa que categorias pré-definidas não podem ter seus nomes alterados.
+
+---
+
+### A5 — Excluir categoria
+
+1. Usuário seleciona uma categoria.
+2. Usuário seleciona a opção "Excluir".
+3. Sistema solicita confirmação.
+4. Usuário confirma.
+5. Sistema verifica se existem movimentações associadas à categoria.
+6. Sistema exclui a categoria.
+7. Movimentações que utilizavam a categoria passam para "Sem categoria".
+8. Sistema informa que a categoria foi excluída com sucesso.
+
+---
+
+### A6 — Categoria utilizada por movimentações
+
+1. Usuário solicita a exclusão de uma categoria utilizada.
+2. Sistema identifica as movimentações associadas.
+3. Sistema permite a exclusão.
+4. As movimentações existentes deixam de utilizar a categoria.
+5. As movimentações passam para "Sem categoria".
+6. O histórico financeiro das movimentações é preservado.
+
+---
+
+## 8. Organização das Categorias
+
+As categorias serão apresentadas separadamente para facilitar a visualização:
+
+### Receitas
+
+```text
+Salário
+Freelancer
+Investimentos
+...
+```
+
+### Despesas
+
+```text
+Aluguel
+Alimentação
+Assinaturas
+...
+```
+
+Apesar da separação visual, uma categoria poderá ser configurada para ser utilizada tanto em receitas quanto em despesas.
+
+Exemplo:
+
+```text
+Categoria: Outros
+Tipo: Receita e Despesa
+```
+
+---
+
+## 9. Gerenciamento Diretamente no Formulário
+
+O gerenciamento de categorias será realizado diretamente nos formulários de receita e despesa.
+
+O usuário poderá:
+
+* selecionar uma categoria existente;
+* criar uma nova categoria;
+* editar uma categoria;
+* excluir uma categoria.
+
+Não será necessário, inicialmente, criar uma tela exclusiva para gerenciamento de categorias.
+
+As categorias serão utilizadas de forma compartilhada por outras funcionalidades do sistema, servindo de base para receitas, despesas, agenda, dashboard, relatórios e gráficos.
+
+---
+
+## 10. Comportamento das Categorias Excluídas
+
+Quando uma categoria for excluída:
+
+```text
+Categoria:
+Mercado
+
+Movimentações:
+
+Despesa 1 → Mercado
+Despesa 2 → Mercado
+Despesa 3 → Mercado
+```
+
+Após a exclusão:
+
+```text
+Despesa 1 → Sem categoria
+Despesa 2 → Sem categoria
+Despesa 3 → Sem categoria
+```
+
+As movimentações não serão excluídas e seus valores não serão alterados.
+
+---
+
+## 11. Regras de Negócio Relacionadas
+
+**RB95 — Categorias pré-definidas**
+O sistema deverá possuir categorias pré-definidas para receitas e despesas.
+
+**RB96 — Exclusão de categorias pré-definidas**
+O usuário poderá excluir categorias pré-definidas.
+
+**RB97 — Edição de categorias pré-definidas**
+O usuário não poderá alterar o nome das categorias pré-definidas.
+
+**RB98 — Categorias personalizadas**
+O usuário poderá criar suas próprias categorias.
+
+**RB99 — Edição de categorias personalizadas**
+O usuário poderá editar suas categorias personalizadas.
+
+**RB100 — Exclusão de categorias personalizadas**
+O usuário poderá excluir suas categorias personalizadas.
+
+**RB101 — Categoria para receita e despesa**
+Uma categoria poderá ser configurada para utilização em receitas, despesas ou ambos.
+
+**RB102 — Duplicidade de categorias**
+O sistema deverá alertar o usuário quando houver uma categoria com o mesmo nome, mas poderá permitir a criação da categoria duplicada.
+
+**RB103 — Categoria excluída**
+Ao excluir uma categoria utilizada por movimentações, as movimentações deverão passar para "Sem categoria".
+
+**RB104 — Preservação das movimentações**
+A exclusão de uma categoria não deverá excluir ou alterar os valores das movimentações associadas.
+
+**RB105 — Gerenciamento de categorias**
+O gerenciamento de categorias deverá ocorrer diretamente nos formulários de receitas e despesas.
+
+**RB106 — Categorias separadas visualmente**
+Categorias de receita e despesa deverão ser apresentadas separadamente para facilitar a visualização.
+
+---
+
+## 12. Requisitos Funcionais Relacionados
+
+* **RF12 — Categorias de receita**
+* **RF18 — Categorias de despesa**
+* **RF26 — Criar categoria personalizada**
+* **RF27 — Editar categoria**
+* **RF28 — Excluir categoria**
+* **RF29 — Utilizar categoria em movimentação**
+* **RF30 — Categorias para receita e despesa**
+
+---
+
+## 13. Requisitos Não Funcionais Relacionados
+
+* **RNF02 — Privacidade**
+* **RNF03 — Integridade**
+* **RNF04 — Validação**
+* **RNF06 — Manutenibilidade**
+* **RNF07 — Escalabilidade**
+* **RNF09 — Persistência**
+* **RNF10 — Rastreabilidade**
+
+# UC11 — Consultar e Visualizar Movimentações
+
+## 1. Identificação
+
+**Ator principal:** Usuário
+
+**Objetivo:**
+Permitir que o usuário consulte suas receitas e despesas por meio de uma agenda financeira, utilizando filtros e períodos para visualizar suas movimentações.
+
+---
+
+## 2. Pré-condições
+
+* O usuário deve estar autenticado.
+* O usuário deve possuir uma conta financeira.
+* O sistema deve possuir ou não movimentações registradas.
+
+---
+
+## 3. Pós-condições
+
+* O usuário consegue visualizar suas movimentações.
+* As receitas e despesas são apresentadas em conjunto.
+* O usuário pode filtrar e consultar diferentes períodos.
+* O usuário pode visualizar detalhes de uma movimentação.
+* O usuário pode acessar as opções de edição e exclusão.
+
+---
+
+## 4. Forma de Visualização
+
+A **agenda financeira** será a principal forma de visualização das movimentações.
+
+As receitas e despesas serão apresentadas juntas e organizadas por data.
+
+Exemplo:
+
+```text
+23/08/2026
+
++ R$ 3.200,00 — Salário
+- R$ 150,00 — Alimentação
+- R$ 80,00 — Assinatura
+
+22/08/2026
+
+- R$ 50,00 — Transporte
+```
+
+Receitas e despesas deverão possuir diferenciação visual para facilitar a identificação.
+
+---
+
+## 5. Filtros Disponíveis
+
+O usuário poderá filtrar as movimentações por:
+
+* Data;
+* Tipo;
+* Categoria;
+* Valor;
+* Recorrência;
+* Parcelamento.
+
+### Tipo
+
+O usuário poderá selecionar:
+
+```text
+Todas
+Receitas
+Despesas
+```
+
+### Categoria
+
+O usuário poderá selecionar uma ou mais categorias disponíveis.
+
+### Valor
+
+O usuário poderá utilizar filtros relacionados ao valor das movimentações.
+
+### Recorrência
+
+O usuário poderá filtrar movimentações recorrentes.
+
+### Parcelamento
+
+O usuário poderá filtrar movimentações parceladas.
+
+---
+
+## 6. Períodos Pré-definidos
+
+O sistema deverá disponibilizar períodos de consulta pré-definidos:
+
+* Hoje;
+* Esta semana;
+* Este mês;
+* Este trimestre;
+* Este semestre;
+* Este ano.
+
+---
+
+## 7. Período Personalizado
+
+O usuário poderá selecionar um intervalo de datas personalizado.
+
+Exemplo:
+
+```text
+Data inicial: 01/08/2026
+Data final: 23/08/2026
+```
+
+O sistema deverá apresentar todas as movimentações correspondentes ao período selecionado.
+
+---
+
+## 8. Fluxo Principal
+
+1. Usuário acessa o dashboard.
+2. Sistema apresenta a agenda financeira.
+3. Sistema apresenta as movimentações organizadas por data.
+4. Usuário visualiza receitas e despesas em conjunto.
+5. Usuário pode selecionar um período.
+6. Sistema atualiza a agenda conforme o período selecionado.
+7. Usuário pode aplicar filtros adicionais.
+8. Sistema atualiza os resultados conforme os filtros.
+9. Usuário pode selecionar uma movimentação.
+10. Sistema apresenta os detalhes da movimentação.
+11. Usuário pode selecionar "Editar" ou "Excluir".
+
+---
+
+## 9. Fluxos Alternativos
+
+### A1 — Período pré-definido
+
+1. Usuário seleciona um período.
+2. Sistema identifica o intervalo correspondente.
+3. Sistema busca as movimentações do período.
+4. Sistema apresenta os resultados na agenda.
+
+### A2 — Período personalizado
+
+1. Usuário seleciona a opção de período personalizado.
+2. Sistema solicita a data inicial.
+3. Sistema solicita a data final.
+4. Usuário informa as datas.
+5. Sistema valida o intervalo.
+6. Sistema apresenta as movimentações correspondentes.
+
+### A3 — Aplicação de filtros
+
+1. Usuário seleciona um ou mais filtros.
+2. Sistema processa os critérios selecionados.
+3. Sistema apresenta somente as movimentações correspondentes.
+
+Os filtros poderão ser combinados.
+
+Exemplo:
+
+```text
+Período: Este mês
+Tipo: Despesa
+Categoria: Alimentação
+Valor: R$ 100 — R$ 500
+```
+
+### A4 — Visualização de detalhes
+
+1. Usuário seleciona uma movimentação.
+2. Sistema apresenta os dados completos.
+
+Exemplo:
+
+```text
+Salário
+R$ 3.200,00
+10/08/2026
+Categoria: Salário
+Recorrência: Mensal
+Status: Registrado
+```
+
+### A5 — Edição da movimentação
+
+1. Usuário visualiza os detalhes.
+2. Usuário seleciona "Editar".
+3. Sistema direciona para o fluxo de edição correspondente.
+4. Após a edição, a agenda é atualizada.
+
+### A6 — Exclusão da movimentação
+
+1. Usuário visualiza os detalhes.
+2. Usuário seleciona "Excluir".
+3. Sistema direciona para o fluxo de exclusão correspondente.
+4. Após a exclusão, a agenda é atualizada.
+
+### A7 — Nenhuma movimentação encontrada
+
+1. Usuário seleciona um período ou aplica filtros.
+2. Sistema não encontra movimentações correspondentes.
+3. Sistema apresenta:
+
+> "Nenhuma movimentação encontrada."
+
+---
+
+## 10. Lançamentos Futuros
+
+Lançamentos futuros deverão aparecer na agenda financeira, porém diferenciados visualmente dos lançamentos já registrados.
+
+Exemplo:
+
+```text
+10/09/2026
+
++ R$ 3.200,00 — Salário
+  Previsto
+
+- R$ 1.500,00 — Aluguel
+  Previsto
+```
+
+Os lançamentos futuros não deverão ser tratados como movimentações efetivadas até que suas respectivas datas sejam atingidas.
+
+---
+
+## 11. Parcelamentos
+
+Parcelas deverão aparecer individualmente na agenda.
+
+Exemplo:
+
+```text
+10/09/2026
+
+- R$ 300,00 — Notebook
+  Parcela 3/12
+  Prevista
+```
+
+Cada parcela deverá possuir identificação própria dentro do parcelamento.
+
+---
+
+## 12. Organização da Agenda
+
+As movimentações deverão ser agrupadas por data e apresentadas em ordem cronológica.
+
+Exemplo:
+
+```text
+23/08/2026
+
++ R$ 3.200,00 — Salário
+- R$ 200,00 — Mercado
+- R$ 50,00 — Assinatura
+
+22/08/2026
+
+- R$ 100,00 — Transporte
++ R$ 500,00 — Freelancer
+```
+
+---
+
+## 13. Regras de Negócio Relacionadas
+
+**RB107 — Agenda financeira**
+A agenda será a principal forma de visualização das movimentações.
+
+**RB108 — Movimentações combinadas**
+Receitas e despesas deverão ser apresentadas juntas na agenda.
+
+**RB109 — Ordenação por data**
+As movimentações deverão ser organizadas por data.
+
+**RB110 — Filtros**
+O sistema deverá permitir filtrar movimentações por data, tipo, categoria, valor, recorrência e parcelamento.
+
+**RB111 — Períodos pré-definidos**
+O sistema deverá disponibilizar períodos pré-definidos para consulta.
+
+**RB112 — Período personalizado**
+O usuário poderá consultar qualquer intervalo de datas válido.
+
+**RB113 — Filtros combinados**
+O usuário poderá utilizar mais de um filtro simultaneamente.
+
+**RB114 — Lançamentos futuros**
+Lançamentos futuros deverão ser apresentados como previstos e diferenciados dos lançamentos registrados.
+
+**RB115 — Parcelas individuais**
+Cada parcela deverá aparecer individualmente na agenda.
+
+**RB116 — Detalhes da movimentação**
+O usuário poderá visualizar os detalhes completos de uma movimentação.
+
+**RB117 — Ações da movimentação**
+A partir dos detalhes, o usuário poderá acessar as opções de edição e exclusão.
+
+**RB118 — Movimentações do usuário**
+O usuário somente poderá visualizar movimentações pertencentes à sua própria conta.
+
+---
+
+## 14. Requisitos Funcionais Relacionados
+
+* **RF09 — Consulta de receitas**
+* **RF15 — Consulta de despesas**
+* **RF31 — Agenda financeira**
+* **RF32 — Filtro por data**
+* **RF33 — Filtro por tipo**
+* **RF34 — Filtro por categoria**
+* **RF35 — Filtro por valor**
+* **RF36 — Filtro por recorrência**
+* **RF37 — Filtro por parcelamento**
+* **RF38 — Período personalizado**
+* **RF39 — Visualização de detalhes**
+* **RF40 — Visualização de lançamentos futuros**
+
+---
+
+## 15. Requisitos Não Funcionais Relacionados
+
+* **RNF02 — Privacidade**
+* **RNF03 — Integridade**
+* **RNF04 — Validação**
+* **RNF06 — Manutenibilidade**
+* **RNF07 — Escalabilidade**
+* **RNF08 — Desempenho**
+* **RNF09 — Persistência**
+
+
+# UC12 — Consultar Relatórios Financeiros
+
+## 1. Identificação
+
+**Ator principal:** Usuário
+
+**Objetivo:**
+Permitir que o usuário analise sua situação financeira por meio de relatórios, indicadores, gráficos, porcentagens, comparações e lançamentos futuros.
+
+---
+
+## 2. Pré-condições
+
+* O usuário deve estar autenticado.
+* O usuário deve possuir uma conta financeira.
+* O sistema deve possuir dados financeiros ou permitir a geração de um relatório vazio.
+
+---
+
+## 3. Pós-condições
+
+* O sistema apresenta um relatório referente ao período selecionado.
+* O usuário consegue visualizar receitas, despesas e saldo.
+* O usuário consegue analisar a distribuição dos gastos.
+* O usuário consegue visualizar lançamentos futuros.
+* O usuário consegue comparar períodos.
+* O usuário consegue acessar as movimentações relacionadas aos dados apresentados.
+
+---
+
+## 4. Períodos Disponíveis
+
+O relatório deverá permitir os seguintes períodos:
+
+* Hoje;
+* Semana;
+* Mês;
+* Trimestre;
+* Semestre;
+* Ano;
+* Período personalizado.
+
+O usuário poderá selecionar uma data específica ou um intervalo personalizado.
+
+Exemplo:
+
+```text
+Data inicial: 01/08/2026
+Data final: 23/08/2026
+```
+
+---
+
+## 5. Informações do Relatório
+
+O relatório deverá apresentar:
+
+### Resumo financeiro
+
+* Total de receitas;
+* Total de despesas;
+* Saldo do período;
+* Quantidade de receitas;
+* Quantidade de despesas.
+
+Exemplo:
+
+```text
+Receitas:        R$ 5.000,00
+Despesas:        R$ 3.200,00
+Saldo:           R$ 1.800,00
+
+Receitas: 5 lançamentos
+Despesas: 18 lançamentos
+```
+
+---
+
+## 6. Receitas x Despesas
+
+O relatório deverá permitir visualizar a relação entre receitas e despesas.
+
+Essa informação será apresentada graficamente.
+
+O sistema deverá utilizar:
+
+* **Gráfico de linha** para representar a evolução ao longo do tempo;
+* **Gráfico de pizza** para representar a composição proporcional.
+
+---
+
+## 7. Evolução do Saldo
+
+O sistema deverá apresentar a evolução do saldo durante o período selecionado.
+
+Exemplo:
+
+```text
+01/08 → R$ 1.000,00
+05/08 → R$ 1.500,00
+10/08 → R$ 1.200,00
+15/08 → R$ 2.000,00
+23/08 → R$ 1.800,00
+```
+
+O objetivo é permitir que o usuário identifique visualmente como seu saldo evoluiu durante o período.
+
+---
+
+## 8. Maiores Movimentações
+
+O relatório deverá apresentar:
+
+### Maior despesa
+
+Exemplo:
+
+```text
+Maior despesa:
+Aluguel — R$ 1.500,00
+```
+
+### Maior receita
+
+Exemplo:
+
+```text
+Maior receita:
+Salário — R$ 3.200,00
+```
+
+---
+
+## 9. Gastos por Categoria
+
+O sistema deverá apresentar a distribuição das despesas por categoria.
+
+Exemplo:
+
+```text
+Alimentação     R$ 800,00 — 35%
+Moradia         R$ 700,00 — 30%
+Assinaturas     R$ 300,00 — 13%
+Transporte      R$ 200,00 — 9%
+Outros          R$ 300,00 — 13%
+```
+
+O relatório deverá apresentar tanto:
+
+* valor absoluto;
+* porcentagem do total.
+
+---
+
+## 10. Comparação entre Períodos
+
+O sistema deverá permitir comparar dois períodos.
+
+Serão disponibilizadas duas formas:
+
+### A — Comparação automática
+
+Exemplo:
+
+```text
+Julho x Agosto
+```
+
+O sistema poderá comparar o período atual com o período anterior equivalente.
+
+### B — Comparação personalizada
+
+O usuário poderá selecionar dois períodos diferentes.
+
+Exemplo:
+
+```text
+Período 1:
+01/07/2026 — 31/07/2026
+
+Período 2:
+01/08/2026 — 31/08/2026
+```
+
+O sistema deverá apresentar as diferenças entre os períodos.
+
+Exemplo:
+
+```text
+Despesas
+
+Julho:  R$ 3.000,00
+Agosto: R$ 3.500,00
+
+Variação: +16,67%
+```
+
+---
+
+## 11. Lançamentos Efetivados e Futuros
+
+O relatório deverá trabalhar com **dois modos de visualização**.
+
+### Lançamentos efetivados
+
+Apresenta somente movimentações que já foram efetivamente registradas.
+
+### Lançamentos futuros
+
+Apresenta movimentações previstas para datas futuras.
+
+O usuário deverá possuir uma função específica para visualizar esses lançamentos.
+
+Exemplo:
+
+```text
+Lançamentos futuros
+
+10/09 — Salário — +R$ 3.200
+10/09 — Aluguel — -R$ 1.500
+15/09 — Assinatura — -R$ 50
+```
+
+Os lançamentos futuros não devem ser tratados como efetivados.
+
+---
+
+## 12. Parcelamentos no Relatório
+
+O sistema deverá permitir duas formas de visualização dos parcelamentos:
+
+### Visualização individual
+
+Cada parcela é considerada separadamente.
+
+Exemplo:
+
+```text
+Notebook
+
+1/12 — R$ 300
+2/12 — R$ 300
+3/12 — R$ 300
+```
+
+### Visualização agrupada
+
+O sistema poderá apresentar o parcelamento como uma única operação.
+
+Exemplo:
+
+```text
+Notebook
+Total: R$ 3.600,00
+12 parcelas
+```
+
+A forma de visualização poderá ser escolhida pelo usuário.
+
+---
+
+## 13. Recorrências no Relatório
+
+As despesas e receitas recorrentes deverão ser consideradas individualmente conforme forem efetivadas.
+
+Exemplo:
+
+```text
+Aluguel — R$ 1.500
+10/06 — Efetivado
+10/07 — Efetivado
+10/08 — Efetivado
+10/09 — Futuro
+```
+
+Os lançamentos futuros poderão ser consultados separadamente.
+
+---
+
+## 14. Fluxo Principal
+
+1. Usuário acessa a área de relatórios.
+2. Sistema apresenta os períodos disponíveis.
+3. Usuário seleciona um período.
+4. Sistema busca as movimentações correspondentes.
+5. Sistema calcula os indicadores financeiros.
+6. Sistema calcula receitas e despesas.
+7. Sistema calcula o saldo do período.
+8. Sistema identifica as maiores movimentações.
+9. Sistema calcula os gastos por categoria.
+10. Sistema calcula as porcentagens.
+11. Sistema gera os gráficos.
+12. Sistema apresenta a evolução do saldo.
+13. Sistema apresenta os resultados ao usuário.
+14. Usuário pode consultar lançamentos futuros.
+15. Usuário pode acessar os detalhes das categorias e movimentações.
+
+---
+
+## 15. Fluxos Alternativos
+
+### A1 — Período personalizado
+
+1. Usuário seleciona "Período personalizado".
+2. Sistema solicita data inicial e final.
+3. Usuário informa as datas.
+4. Sistema valida o intervalo.
+5. Sistema gera o relatório correspondente.
+
+### A2 — Comparação de períodos
+
+1. Usuário seleciona a opção de comparação.
+2. Sistema disponibiliza a comparação automática ou personalizada.
+3. Usuário seleciona os períodos.
+4. Sistema calcula os indicadores de cada período.
+5. Sistema calcula as diferenças e porcentagens.
+6. Sistema apresenta a comparação.
+
+### A3 — Visualização de lançamentos futuros
+
+1. Usuário seleciona "Lançamentos futuros".
+2. Sistema identifica os lançamentos previstos.
+3. Sistema apresenta os lançamentos futuros.
+4. O usuário pode visualizar seus detalhes.
+
+### A4 — Consulta de categoria
+
+1. Usuário seleciona uma categoria apresentada no relatório.
+2. Sistema identifica as movimentações relacionadas.
+3. Sistema apresenta as movimentações da categoria.
+4. Usuário pode consultar seus detalhes.
+
+### A5 — Nenhuma movimentação
+
+1. Usuário seleciona um período.
+2. Sistema não encontra movimentações.
+3. Sistema informa que não existem dados suficientes para gerar o relatório.
+
+Exemplo:
+
+> "Não existem movimentações suficientes para gerar este relatório."
+
+---
+
+## 16. Acesso às Movimentações
+
+O usuário poderá acessar os detalhes das movimentações a partir dos dados apresentados no relatório.
+
+Exemplo:
+
+```text
+Alimentação
+R$ 800,00 — 35%
+
+[Ver movimentações]
+```
+
+Ao selecionar a opção, o sistema deverá apresentar as movimentações correspondentes à categoria.
+
+---
+
+## 17. Regras de Negócio Relacionadas
+
+**RB119 — Períodos de relatório**
+O sistema deverá disponibilizar relatórios para hoje, semana, mês, trimestre, semestre, ano e período personalizado.
+
+**RB120 — Resumo financeiro**
+O relatório deverá apresentar receitas, despesas e saldo do período.
+
+**RB121 — Quantidade de movimentações**
+O relatório deverá apresentar a quantidade de receitas e despesas do período.
+
+**RB122 — Evolução do saldo**
+O sistema deverá permitir visualizar a evolução do saldo durante o período.
+
+**RB123 — Maior despesa**
+O relatório deverá identificar a maior despesa do período.
+
+**RB124 — Maior receita**
+O relatório deverá identificar a maior receita do período.
+
+**RB125 — Gastos por categoria**
+O sistema deverá permitir visualizar os gastos agrupados por categoria.
+
+**RB126 — Porcentagem por categoria**
+O sistema deverá apresentar a participação percentual de cada categoria no total de despesas.
+
+**RB127 — Comparação de períodos**
+O usuário poderá comparar dois períodos.
+
+**RB128 — Comparação automática**
+O sistema deverá permitir comparação automática entre períodos equivalentes.
+
+**RB129 — Comparação personalizada**
+O usuário poderá escolher os dois períodos que deseja comparar.
+
+**RB130 — Lançamentos futuros**
+O relatório deverá possuir uma função específica para visualizar lançamentos futuros.
+
+**RB131 — Separação entre efetivado e futuro**
+Lançamentos futuros não deverão ser tratados como movimentações efetivadas.
+
+**RB132 — Parcelamentos individuais**
+O relatório deverá permitir visualizar parcelas individualmente.
+
+**RB133 — Parcelamentos agrupados**
+O relatório deverá permitir visualizar um parcelamento de forma agrupada.
+
+**RB134 — Recorrências**
+Lançamentos recorrentes deverão ser considerados individualmente conforme forem efetivados.
+
+**RB135 — Consulta por categoria**
+O usuário poderá acessar as movimentações relacionadas a uma categoria diretamente pelo relatório.
+
+**RB136 — Ausência de dados**
+O sistema deverá informar quando não houver dados suficientes para gerar o relatório.
+
+---
+
+## 18. Requisitos Funcionais Relacionados
+
+* **RF41 — Gerar relatório financeiro**
+* **RF42 — Relatório por período**
+* **RF43 — Relatório personalizado**
+* **RF44 — Resumo financeiro**
+* **RF45 — Evolução do saldo**
+* **RF46 — Identificação da maior despesa**
+* **RF47 — Identificação da maior receita**
+* **RF48 — Gastos por categoria**
+* **RF49 — Porcentagem por categoria**
+* **RF50 — Comparação de períodos**
+* **RF51 — Visualização de lançamentos futuros**
+* **RF52 — Visualização de parcelamentos**
+* **RF53 — Consulta de movimentações por categoria**
+* **RF54 — Gráficos financeiros**
+
+---
+
+## 19. Requisitos Não Funcionais Relacionados
+
+* **RNF02 — Privacidade**
+* **RNF03 — Integridade**
+* **RNF04 — Validação**
+* **RNF06 — Manutenibilidade**
+* **RNF07 — Escalabilidade**
+* **RNF08 — Desempenho**
+* **RNF09 — Persistência**
+* **RNF10 — Rastreabilidade**
+
+# UC13 — Visualizar Dashboard Financeiro
+
+## 1. Identificação
+
+**Ator principal:** Usuário
+
+**Objetivo:**
+Permitir que o usuário visualize, em uma única tela, um resumo de sua situação financeira, incluindo saldo, receitas, despesas, movimentações, lançamentos futuros e gráficos.
+
+---
+
+## 2. Pré-condições
+
+* O usuário deve estar autenticado.
+* O usuário deve possuir uma conta financeira.
+* O sistema deve possuir um saldo inicial, definido pelo sistema como R$ 0,00 caso o usuário não tenha configurado outro valor.
+
+---
+
+## 3. Pós-condições
+
+* O usuário consegue visualizar sua situação financeira.
+* O usuário consegue consultar receitas, despesas e saldo.
+* O usuário consegue alterar o saldo inicial.
+* O usuário consegue acessar rapidamente as principais funcionalidades do sistema.
+* O usuário consegue visualizar os próximos lançamentos.
+* O dashboard apresenta informações de acordo com o período selecionado.
+
+---
+
+## 4. Estrutura do Dashboard
+
+O dashboard deverá apresentar, inicialmente:
+
+```text
+┌─────────────────────────────────────────────┐
+│ Olá, João!                                  │
+│                                             │
+│ Saldo atual                                  │
+│ R$ 2.500,00                                  │
+│                                             │
+│ Receitas        Despesas        Saldo        │
+│ R$ 5.000        R$ 2.500        R$ 2.500    │
+│                                             │
+│ [ + Receita ] [ + Despesa ]                 │
+│                                             │
+│ Agenda financeira                            │
+│                                             │
+│ 23/08                                        │
+│ + R$ 3.200 — Salário                        │
+│ - R$ 150 — Alimentação                      │
+│                                             │
+│ Próximos lançamentos                         │
+│ 10/09 — Aluguel — R$ 1.500                  │
+│                                             │
+│ Gráficos                                     │
+│                                             │
+│ [Ver todas as movimentações]                │
+└─────────────────────────────────────────────┘
+```
+
+---
+
+## 5. Mensagem de Boas-vindas
+
+Ao acessar o dashboard, o sistema deverá apresentar uma mensagem personalizada.
+
+Exemplo:
+
+> "Olá, João! 👋"
+
+O nome deverá ser obtido a partir dos dados do usuário autenticado.
+
+---
+
+## 6. Saldo Atual
+
+O saldo atual deverá ser apresentado em destaque.
+
+O cálculo deverá considerar:
+
+```text
+Saldo atual =
+Saldo inicial
++ Receitas efetivadas
+- Despesas efetivadas
+```
+
+Lançamentos futuros não deverão alterar o saldo atual.
+
+---
+
+## 7. Alteração do Saldo Inicial
+
+O usuário poderá alterar o saldo inicial diretamente no dashboard.
+
+### Fluxo
+
+1. Usuário seleciona a opção de editar saldo.
+2. Sistema apresenta o saldo atual.
+3. Usuário informa o novo valor.
+4. Sistema solicita confirmação.
+5. Usuário confirma.
+6. Sistema atualiza o saldo inicial.
+7. Sistema recalcula o saldo atual.
+8. Sistema atualiza as informações do dashboard.
+
+O usuário poderá realizar essa alteração quantas vezes desejar.
+
+---
+
+## 8. Saldo Negativo
+
+O sistema deverá permitir que o saldo fique negativo.
+
+Exemplo:
+
+```text
+Saldo atual:
+-R$ 500,00
+```
+
+Quando o saldo estiver negativo, o dashboard deverá apresentar um alerta visual para chamar a atenção do usuário.
+
+---
+
+## 9. Cards Financeiros
+
+Além do saldo, o dashboard deverá apresentar cards contendo:
+
+### Receitas
+
+Total de receitas do período selecionado.
+
+### Despesas
+
+Total de despesas do período selecionado.
+
+### Saldo
+
+Resultado financeiro correspondente ao período selecionado.
+
+Exemplo:
+
+```text
+Receitas
+R$ 5.000,00
+
+Despesas
+R$ 3.200,00
+
+Saldo
+R$ 1.800,00
+```
+
+---
+
+## 10. Seleção de Período
+
+O usuário poderá selecionar o período utilizado para as informações do dashboard.
+
+Opções:
+
+* Hoje;
+* Esta semana;
+* Este mês;
+* Este trimestre;
+* Este semestre;
+* Este ano;
+* Período personalizado.
+
+Ao alterar o período, os dados correspondentes deverão ser atualizados.
+
+---
+
+## 11. Agenda Financeira
+
+A agenda financeira deverá aparecer diretamente no dashboard.
+
+Ela será a principal forma de visualização das movimentações.
+
+As receitas e despesas deverão aparecer juntas e organizadas por data.
+
+O dashboard deverá apresentar inicialmente **5 movimentações**.
+
+Exemplo:
+
+```text
+23/08/2026
+
++ R$ 3.200,00 — Salário
+- R$ 150,00 — Alimentação
+
+22/08/2026
+
+- R$ 80,00 — Assinatura
++ R$ 500,00 — Freelancer
+
+21/08/2026
+
+- R$ 100,00 — Transporte
+```
+
+---
+
+## 12. Visualização Completa da Agenda
+
+O dashboard deverá possuir uma opção:
+
+> **Ver todas as movimentações**
+
+Ao selecionar essa opção, o usuário será direcionado para a agenda financeira completa definida no **UC11**.
+
+---
+
+## 13. Próximos Lançamentos
+
+O dashboard deverá apresentar os próximos lançamentos previstos.
+
+Exemplo:
+
+```text
+Próximos lançamentos
+
+10/09 — Salário — +R$ 3.200
+10/09 — Aluguel — -R$ 1.500
+15/09 — Assinatura — -R$ 50
+```
+
+Os lançamentos futuros deverão possuir diferenciação visual indicando que são **previstos**.
+
+---
+
+## 14. Gráficos
+
+O dashboard deverá apresentar gráficos resumidos das informações financeiras.
+
+Poderão ser apresentados:
+
+* Receitas x despesas;
+* Gastos por categoria;
+* Evolução do saldo.
+
+Os dados dos gráficos deverão respeitar o período selecionado pelo usuário.
+
+---
+
+## 15. Ações Rápidas
+
+O dashboard deverá possuir acesso rápido às principais operações:
+
+```text
++ Receita
++ Despesa
+Relatórios
+Categorias
+```
+
+Essas opções deverão permitir que o usuário acesse rapidamente as funcionalidades correspondentes.
+
+---
+
+## 16. Fluxo Principal
+
+1. Usuário realiza login.
+2. Sistema autentica o usuário.
+3. Sistema direciona o usuário para o dashboard.
+4. Sistema apresenta a mensagem de boas-vindas.
+5. Sistema calcula o saldo atual.
+6. Sistema apresenta o saldo em destaque.
+7. Sistema apresenta os cards financeiros.
+8. Sistema apresenta o período selecionado.
+9. Sistema apresenta as cinco movimentações mais relevantes do período.
+10. Sistema apresenta os próximos lançamentos.
+11. Sistema apresenta os gráficos.
+12. Usuário pode acessar as ações rápidas.
+13. Usuário pode acessar a agenda completa.
+14. Usuário pode alterar o saldo inicial.
+
+---
+
+## 17. Fluxos Alternativos
+
+### A1 — Alteração do período
+
+1. Usuário seleciona outro período.
+2. Sistema identifica o novo período.
+3. Sistema recalcula os indicadores.
+4. Sistema atualiza a agenda.
+5. Sistema atualiza os gráficos.
+6. Sistema atualiza os dados apresentados.
+
+### A2 — Alteração do saldo inicial
+
+1. Usuário seleciona a opção de editar saldo.
+2. Sistema apresenta o valor atual.
+3. Usuário informa o novo valor.
+4. Sistema solicita confirmação.
+5. Usuário confirma.
+6. Sistema atualiza o saldo inicial.
+7. Sistema recalcula o saldo.
+8. Sistema atualiza o dashboard.
+
+### A3 — Saldo negativo
+
+1. Sistema identifica que o saldo é menor que zero.
+2. Sistema mantém o saldo negativo.
+3. Sistema apresenta um alerta visual.
+4. O restante do dashboard permanece funcional.
+
+### A4 — Nenhuma movimentação
+
+1. Usuário acessa o dashboard.
+2. Sistema não encontra movimentações no período.
+3. Sistema mantém os indicadores zerados ou correspondentes ao saldo existente.
+4. Sistema apresenta uma mensagem informativa na agenda.
+
+Exemplo:
+
+> "Nenhuma movimentação encontrada neste período."
+
+### A5 — Acesso às movimentações
+
+1. Usuário seleciona "Ver todas as movimentações".
+2. Sistema direciona para a agenda financeira.
+3. Usuário passa a utilizar as funcionalidades definidas no UC11.
+
+---
+
+## 18. Responsividade
+
+O dashboard deverá ser responsivo e adaptar sua interface para:
+
+* Computadores;
+* Tablets;
+* Smartphones.
+
+Os principais elementos deverão permanecer acessíveis independentemente do tamanho da tela.
+
+---
+
+## 19. Regras de Negócio Relacionadas
+
+**RB137 — Dashboard principal**
+Após a autenticação, o usuário deverá ser direcionado ao dashboard.
+
+**RB138 — Boas-vindas**
+O dashboard deverá apresentar uma mensagem personalizada ao usuário.
+
+**RB139 — Saldo atual**
+O dashboard deverá apresentar o saldo atual do usuário.
+
+**RB140 — Cálculo do saldo**
+O saldo deverá considerar saldo inicial, receitas efetivadas e despesas efetivadas.
+
+**RB141 — Saldo inicial editável**
+O usuário poderá alterar o saldo inicial diretamente pelo dashboard.
+
+**RB142 — Confirmação do saldo**
+A alteração do saldo inicial deverá exigir confirmação.
+
+**RB143 — Alteração ilimitada**
+O usuário poderá alterar o saldo inicial quantas vezes desejar.
+
+**RB144 — Saldo negativo**
+O sistema deverá permitir saldo negativo.
+
+**RB145 — Alerta de saldo negativo**
+O dashboard deverá apresentar um alerta visual quando o saldo for negativo.
+
+**RB146 — Cards financeiros**
+O dashboard deverá apresentar receitas, despesas e saldo do período.
+
+**RB147 — Período do dashboard**
+Os indicadores e gráficos deverão respeitar o período selecionado.
+
+**RB148 — Agenda no dashboard**
+A agenda financeira deverá ser apresentada diretamente no dashboard.
+
+**RB149 — Limite inicial da agenda**
+O dashboard deverá apresentar inicialmente cinco movimentações.
+
+**RB150 — Próximos lançamentos**
+O dashboard deverá apresentar os próximos lançamentos previstos.
+
+**RB151 — Lançamentos previstos**
+Lançamentos futuros deverão ser visualmente diferenciados dos efetivados.
+
+**RB152 — Gráficos**
+O dashboard deverá apresentar gráficos financeiros baseados nos dados do período selecionado.
+
+**RB153 — Ações rápidas**
+O dashboard deverá disponibilizar acesso rápido às principais funcionalidades.
+
+**RB154 — Agenda completa**
+O usuário deverá poder acessar a agenda completa através do dashboard.
+
+**RB155 — Responsividade**
+O dashboard deverá ser utilizável em dispositivos móveis e desktops.
+
+---
+
+## 20. Requisitos Funcionais Relacionados
+
+* **RF01 — Autenticação do usuário**
+* **RF06 — Consulta de saldo**
+* **RF07 — Atualização automática do saldo**
+* **RF08 — Alteração do saldo inicial**
+* **RF09 — Consulta de receitas**
+* **RF15 — Consulta de despesas**
+* **RF31 — Agenda financeira**
+* **RF41 — Gerar relatório financeiro**
+* **RF54 — Gráficos financeiros**
+* **RF55 — Visualização de próximos lançamentos**
+* **RF56 — Seleção de período no dashboard**
+* **RF57 — Ações rápidas**
+* **RF58 — Visualização resumida das movimentações**
+
+---
+
+## 21. Requisitos Não Funcionais Relacionados
+
+* **RNF01 — Usabilidade**
+* **RNF02 — Privacidade**
+* **RNF03 — Integridade**
+* **RNF04 — Validação**
+* **RNF06 — Manutenibilidade**
+* **RNF07 — Escalabilidade**
+* **RNF08 — Desempenho**
+* **RNF09 — Persistência**
+* **RNF10 — Responsividade**
+* **RNF11 — Acessibilidade**
+
+# UC14 — Gerenciar Recorrências
+
+## 1. Identificação
+
+**Ator principal:** Usuário
+
+**Objetivo:**
+Permitir que o usuário crie, visualize, edite e cancele receitas e despesas recorrentes, automatizando lançamentos que se repetem em determinados períodos.
+
+---
+
+## 2. Pré-condições
+
+* O usuário deve estar autenticado.
+* O usuário deve possuir uma conta financeira.
+* Para criar uma recorrência, o usuário deve estar cadastrando uma receita ou despesa.
+
+---
+
+## 3. Pós-condições
+
+* A recorrência é criada, alterada ou cancelada.
+* Os lançamentos futuros são gerados conforme a configuração.
+* Lançamentos futuros permanecem como previstos até suas respectivas datas.
+* Lançamentos efetivados impactam o saldo.
+* Alterações individuais podem criar exceções na recorrência.
+
+---
+
+## 4. Tipos de Recorrência
+
+O sistema deverá disponibilizar:
+
+* Diária;
+* Semanal;
+* Mensal;
+* Trimestral;
+* Semestral;
+* Anual.
+
+Exemplo:
+
+```text
+Salário
+R$ 3.200,00
+Recorrência: Mensal
+```
+
+---
+
+## 5. Configuração da Recorrência
+
+Ao ativar a opção de recorrência, o usuário deverá poder definir:
+
+* Frequência;
+* Data de início;
+* Data de término;
+* Ausência de data de término.
+
+Exemplo:
+
+```text
+Despesa: Aluguel
+Valor: R$ 1.500,00
+
+Frequência: Mensal
+Início: 10/01/2026
+Fim: 10/12/2026
+```
+
+---
+
+## 6. Recorrência sem Data de Término
+
+O sistema deverá permitir que o usuário crie uma recorrência sem data de término.
+
+Exemplo:
+
+```text
+Salário
+R$ 3.200,00
+Mensal
+Início: 10/01/2026
+Fim: Sem término
+```
+
+Nesse caso, a recorrência permanecerá ativa até que o usuário a altere ou cancele.
+
+---
+
+## 7. Fluxo Principal — Criar Recorrência
+
+1. Usuário inicia o cadastro de uma receita ou despesa.
+2. Usuário ativa a opção "Recorrência".
+3. Sistema apresenta as opções de frequência.
+4. Usuário seleciona a frequência.
+5. Usuário informa a data de início.
+6. Usuário informa uma data de término ou seleciona a opção sem término.
+7. Usuário confirma o lançamento.
+8. Sistema valida os dados.
+9. Sistema cria a recorrência.
+10. Sistema gera os lançamentos futuros correspondentes.
+11. Sistema identifica os lançamentos futuros como previstos.
+12. Sistema apresenta os próximos lançamentos na agenda.
+13. Quando chegar a data de cada lançamento, ele será efetivado.
+14. Caso seja uma receita ou despesa efetivada, o saldo será atualizado.
+
+---
+
+## 8. Lançamentos Futuros
+
+Os lançamentos futuros de uma recorrência deverão ser gerados antecipadamente.
+
+Exemplo:
+
+```text
+Aluguel — R$ 1.500,00 — Mensal
+
+10/09 — Previsto
+10/10 — Previsto
+10/11 — Previsto
+10/12 — Previsto
+```
+
+Esses lançamentos não deverão impactar o saldo enquanto forem apenas previstos.
+
+Quando a data chegar:
+
+```text
+10/09 — Efetivado
+10/10 — Previsto
+10/11 — Previsto
+10/12 — Previsto
+```
+
+O lançamento de 10/09 passará a ser considerado no saldo.
+
+---
+
+## 9. Fluxo de Efetivação
+
+1. Sistema identifica que a data de um lançamento recorrente foi atingida.
+2. Sistema altera o lançamento de previsto para efetivado.
+3. Sistema registra a movimentação.
+4. Caso seja uma receita, adiciona o valor ao saldo.
+5. Caso seja uma despesa, subtrai o valor do saldo.
+6. Sistema atualiza a agenda, dashboard e relatórios.
+
+---
+
+## 10. Edição da Recorrência
+
+O usuário poderá editar uma recorrência já criada.
+
+Ao editar, o sistema deverá permitir que o usuário escolha o escopo da alteração.
+
+### Opção A — Somente este lançamento
+
+A alteração será aplicada somente ao lançamento selecionado.
+
+### Opção B — Este lançamento e os próximos
+
+A alteração será aplicada ao lançamento selecionado e aos próximos lançamentos da recorrência.
+
+Lançamentos anteriores já efetivados permanecerão inalterados.
+
+---
+
+## 11. Alteração Individual de Lançamento
+
+O usuário poderá alterar individualmente um lançamento futuro.
+
+Exemplo:
+
+```text
+Aluguel
+
+10/09 — R$ 1.500
+10/10 — R$ 1.500
+10/11 — R$ 1.500
+```
+
+Usuário altera:
+
+```text
+10/10 → R$ 1.600
+```
+
+Resultado:
+
+```text
+10/09 — R$ 1.500
+10/10 — R$ 1.600 ← exceção
+10/11 — R$ 1.500
+```
+
+Essa alteração será tratada como uma **exceção**, não alterando automaticamente os demais lançamentos da recorrência.
+
+---
+
+## 12. Cancelamento da Recorrência
+
+O usuário poderá cancelar uma recorrência.
+
+Ao cancelar, o sistema deverá permitir que o usuário escolha como deseja tratar os lançamentos relacionados.
+
+As opções deverão incluir:
+
+* Cancelar somente este lançamento;
+* Cancelar este lançamento e os próximos;
+* Cancelar toda a recorrência.
+
+---
+
+## 13. Fluxo — Cancelar Somente Este Lançamento
+
+1. Usuário seleciona um lançamento.
+2. Usuário escolhe cancelar somente aquele lançamento.
+3. Sistema remove ou cancela o lançamento selecionado.
+4. Os demais lançamentos permanecem.
+5. Caso o lançamento já tenha afetado o saldo, o impacto deverá ser revertido conforme as regras de exclusão.
+6. Sistema registra a alteração.
+
+---
+
+## 14. Fluxo — Cancelar Este Lançamento e os Próximos
+
+1. Usuário seleciona o lançamento.
+2. Usuário escolhe cancelar o lançamento e os próximos.
+3. Sistema cancela o lançamento selecionado.
+4. Sistema cancela os lançamentos futuros.
+5. Lançamentos anteriores já efetivados permanecem.
+6. Sistema atualiza a recorrência.
+7. Sistema registra a alteração.
+
+---
+
+## 15. Fluxo — Cancelar Toda a Recorrência
+
+1. Usuário seleciona a opção de cancelar toda a recorrência.
+2. Sistema identifica todos os lançamentos relacionados.
+3. Sistema cancela a recorrência.
+4. Lançamentos futuros deixam de ser considerados.
+5. Lançamentos já efetivados permanecem no histórico.
+6. O saldo é ajustado quando necessário.
+7. Sistema registra o cancelamento.
+
+---
+
+## 16. Recorrências de Receitas e Despesas
+
+Receitas e despesas poderão possuir configurações de recorrência independentes.
+
+Exemplo:
+
+```text
+Receitas
+
+Salário → Mensal
+Freelancer → Semanal
+
+Despesas
+
+Aluguel → Mensal
+Academia → Mensal
+Seguro → Anual
+```
+
+Cada movimentação possuirá sua própria configuração.
+
+---
+
+## 17. Fluxos Alternativos
+
+### A1 — Recorrência sem término
+
+1. Usuário não informa uma data final.
+2. Sistema mantém a recorrência ativa.
+3. Sistema gera os lançamentos futuros conforme a configuração.
+4. A recorrência permanece ativa até ser alterada ou cancelada.
+
+### A2 — Alteração de valor
+
+1. Usuário seleciona um lançamento futuro.
+2. Usuário altera o valor.
+3. Sistema registra o novo valor.
+4. Sistema trata a alteração como uma exceção.
+5. Os demais lançamentos permanecem com seus valores originais.
+
+### A3 — Data de início alterada
+
+1. Usuário edita a recorrência.
+2. Altera a data inicial.
+3. Sistema recalcula os lançamentos futuros.
+4. Sistema atualiza os lançamentos correspondentes.
+
+### A4 — Data de término alterada
+
+1. Usuário edita a recorrência.
+2. Altera a data final.
+3. Sistema recalcula os lançamentos futuros.
+4. Lançamentos fora do novo período deixam de ser considerados.
+
+---
+
+## 18. Regras de Negócio Relacionadas
+
+**RB170 — Tipos de recorrência**
+O sistema deverá permitir recorrências diárias, semanais, mensais, trimestrais, semestrais e anuais.
+
+**RB171 — Data inicial**
+Toda recorrência deverá possuir uma data de início.
+
+**RB172 — Data final opcional**
+O usuário poderá definir uma data de término ou deixar a recorrência sem término.
+
+**RB173 — Geração de lançamentos**
+O sistema deverá gerar os lançamentos futuros da recorrência.
+
+**RB174 — Lançamentos previstos**
+Lançamentos futuros deverão permanecer como previstos até suas respectivas datas.
+
+**RB175 — Efetivação automática**
+Ao atingir a data configurada, o lançamento deverá ser efetivado automaticamente.
+
+**RB176 — Impacto no saldo**
+Somente lançamentos efetivados deverão impactar o saldo.
+
+**RB177 — Edição de recorrência**
+O usuário poderá editar uma recorrência existente.
+
+**RB178 — Escopo da edição**
+O usuário poderá escolher se uma alteração será aplicada somente ao lançamento atual ou também aos próximos.
+
+**RB179 — Exceções**
+Alterações individuais em lançamentos futuros deverão ser tratadas como exceções.
+
+**RB180 — Cancelamento de recorrência**
+O usuário poderá cancelar uma recorrência.
+
+**RB181 — Escopo do cancelamento**
+O usuário poderá escolher o escopo do cancelamento.
+
+**RB182 — Preservação do histórico**
+Lançamentos já efetivados deverão permanecer no histórico mesmo após o cancelamento da recorrência.
+
+**RB183 — Recorrências independentes**
+Receitas e despesas poderão possuir recorrências independentes.
+
+**RB184 — Valores variáveis**
+O usuário poderá alterar individualmente o valor de lançamentos futuros.
+
+---
+
+## 19. Requisitos Funcionais Relacionados
+
+* **RF19 — Criar recorrência**
+* **RF20 — Configurar frequência**
+* **RF21 — Definir início e término**
+* **RF22 — Gerar lançamentos recorrentes**
+* **RF23 — Visualizar lançamentos futuros**
+* **RF24 — Efetivar lançamento recorrente**
+* **RF25 — Editar recorrência**
+* **RF26 — Cancelar recorrência**
+* **RF27 — Criar exceção em lançamento recorrente**
+* **RF31 — Agenda financeira**
+* **RF07 — Atualização automática do saldo**
+
+---
+
+## 20. Requisitos Não Funcionais Relacionados
+
+* **RNF03 — Integridade**
+* **RNF04 — Validação**
+* **RNF06 — Manutenibilidade**
+* **RNF07 — Escalabilidade**
+* **RNF08 — Desempenho**
+* **RNF09 — Persistência**
+* **RNF10 — Rastreabilidade**
+
+# UC15 — Gerenciar Parcelamentos
+
+## 1. Identificação
+
+**Ator principal:** Usuário
+
+**Objetivo:**
+Permitir que o usuário crie, visualize, edite e exclua receitas ou despesas parceladas, gerenciando automaticamente suas parcelas futuras e seus respectivos impactos financeiros.
+
+---
+
+## 2. Pré-condições
+
+* O usuário deve estar autenticado.
+* O usuário deve possuir uma conta financeira.
+* O usuário deve possuir uma receita ou despesa para parcelar.
+
+---
+
+## 3. Pós-condições
+
+* O parcelamento é criado e suas parcelas são geradas.
+* As parcelas futuras ficam registradas como previstas.
+* Parcelas efetivadas impactam o saldo.
+* O usuário consegue acompanhar o progresso do parcelamento.
+* O usuário pode editar ou excluir parcelas conforme as opções disponíveis.
+
+---
+
+## 4. Aplicação
+
+O parcelamento poderá ser utilizado tanto para:
+
+* Receitas;
+* Despesas.
+
+Exemplo:
+
+```text
+Receita:
+R$ 12.000,00 em 12 parcelas
+
+Despesa:
+R$ 3.600,00 em 12 parcelas
+```
+
+---
+
+## 5. Dados do Parcelamento
+
+Ao criar um parcelamento, o sistema deverá solicitar:
+
+* Tipo da movimentação;
+* Valor total;
+* Quantidade de parcelas;
+* Data da primeira parcela.
+
+Exemplo:
+
+```text
+Descrição: Notebook
+Tipo: Despesa
+Valor total: R$ 3.600,00
+Parcelas: 12x
+Primeira parcela: 10/09/2026
+```
+
+---
+
+## 6. Cálculo das Parcelas
+
+Inicialmente, o sistema deverá calcular automaticamente o valor das parcelas.
+
+Exemplo:
+
+```text
+R$ 1.200,00 ÷ 12 = R$ 100,00
+```
+
+Resultado:
+
+```text
+1/12 — R$ 100,00
+2/12 — R$ 100,00
+3/12 — R$ 100,00
+...
+12/12 — R$ 100,00
+```
+
+O usuário poderá posteriormente alterar o valor das parcelas, caso deseje.
+
+---
+
+## 7. Divisão com Valores Decimais
+
+Quando o valor total não puder ser dividido igualmente, o sistema deverá distribuir a diferença entre as parcelas.
+
+Exemplo:
+
+```text
+R$ 1.000,00 ÷ 3
+```
+
+Resultado:
+
+```text
+1/3 — R$ 333,33
+2/3 — R$ 333,33
+3/3 — R$ 333,34
+```
+
+A soma das parcelas deverá sempre corresponder ao valor total informado.
+
+---
+
+## 8. Frequência
+
+Inicialmente, o parcelamento será realizado exclusivamente de forma **mensal**.
+
+Exemplo:
+
+```text
+1ª parcela → 10/09
+2ª parcela → 10/10
+3ª parcela → 10/11
+4ª parcela → 10/12
+```
+
+---
+
+## 9. Geração das Parcelas
+
+As parcelas deverão ser geradas automaticamente no momento da criação do parcelamento.
+
+Exemplo:
+
+```text
+Compra: Notebook
+Valor: R$ 3.600,00
+Parcelamento: 12x
+
+Sistema gera:
+
+1/12
+2/12
+3/12
+...
+12/12
+```
+
+---
+
+## 10. Parcelas Futuras
+
+As parcelas cuja data ainda não chegou deverão ser classificadas como **previstas**.
+
+Exemplo:
+
+```text
+10/09 — 1/12 — R$ 300 — Efetivada
+10/10 — 2/12 — R$ 300 — Prevista
+10/11 — 3/12 — R$ 300 — Prevista
+```
+
+Parcelas previstas não deverão afetar o saldo atual.
+
+---
+
+## 11. Efetivação das Parcelas
+
+Quando chegar a data de uma parcela:
+
+1. Sistema identifica a parcela.
+2. Sistema altera seu status para efetivada.
+3. Sistema registra a movimentação.
+4. Caso seja uma receita, adiciona o valor ao saldo.
+5. Caso seja uma despesa, subtrai o valor do saldo.
+6. Sistema atualiza dashboard, agenda e relatórios.
+
+---
+
+## 12. Visualização na Agenda
+
+Cada parcela deverá aparecer individualmente na agenda.
+
+Exemplo:
+
+```text
+10/09
+Notebook — Parcela 1/12 — R$ 300,00
+
+10/10
+Notebook — Parcela 2/12 — R$ 300,00
+
+10/11
+Notebook — Parcela 3/12 — R$ 300,00
+```
+
+---
+
+## 13. Identificação das Parcelas
+
+Cada parcela deverá possuir uma identificação visual indicando sua posição no parcelamento.
+
+Exemplo:
+
+```text
+Parcela 3/12
+```
+
+Isso deverá permitir ao usuário identificar facilmente:
+
+* Número da parcela atual;
+* Quantidade total de parcelas.
+
+---
+
+## 14. Progresso do Parcelamento
+
+O sistema deverá apresentar o progresso do parcelamento.
+
+Exemplo:
+
+```text
+Notebook
+R$ 3.600,00
+
+3 de 12 parcelas pagas
+9 parcelas restantes
+
+Valor restante:
+R$ 2.700,00
+```
+
+Para receitas, a mesma lógica deverá ser aplicada.
+
+Exemplo:
+
+```text
+Projeto Freelancer
+R$ 6.000,00
+
+4 de 6 parcelas recebidas
+2 parcelas restantes
+
+Valor restante:
+R$ 2.000,00
+```
+
+---
+
+## 15. Edição do Parcelamento
+
+O usuário poderá editar um parcelamento existente.
+
+Ao editar, o sistema deverá permitir escolher o escopo da alteração.
+
+### Opção A — Somente esta parcela
+
+A alteração será aplicada somente à parcela selecionada.
+
+### Opção B — Esta parcela e as futuras
+
+A alteração será aplicada à parcela selecionada e às parcelas futuras.
+
+Parcelas anteriores já efetivadas permanecerão inalteradas.
+
+---
+
+## 16. Alteração Individual de Parcela
+
+O usuário poderá alterar uma parcela futura individualmente.
+
+Exemplo:
+
+```text
+1/12 — R$ 100,00
+2/12 — R$ 100,00
+3/12 — R$ 150,00 ← alteração
+4/12 — R$ 100,00
+```
+
+Essa alteração deverá ser tratada como uma **exceção**.
+
+As demais parcelas permanecerão com seus valores originais.
+
+---
+
+## 17. Exclusão de Parcelas
+
+O usuário poderá excluir:
+
+* Somente uma parcela;
+* Uma parcela e todas as parcelas futuras.
+
+Exemplo:
+
+```text
+[Excluir esta parcela]
+
+[Excluir esta e as próximas]
+```
+
+---
+
+## 18. Parcelas Efetivadas e Exclusão
+
+Quando parcelas futuras forem excluídas, as parcelas já efetivadas deverão permanecer no histórico.
+
+Exemplo:
+
+```text
+1/12 — Efetivada — R$ 100
+2/12 — Efetivada — R$ 100
+3/12 — Efetivada — R$ 100
+
+4/12 — Excluída
+5/12 — Excluída
+...
+12/12 — Excluída
+```
+
+A exclusão de parcelas já efetivadas **não deverá devolver automaticamente o valor ao saldo**.
+
+---
+
+## 19. Fluxo Principal — Criar Parcelamento
+
+1. Usuário inicia uma receita ou despesa.
+2. Usuário seleciona a opção de parcelamento.
+3. Sistema solicita o valor total.
+4. Sistema solicita a quantidade de parcelas.
+5. Sistema solicita a data da primeira parcela.
+6. Sistema calcula o valor das parcelas.
+7. Sistema apresenta uma prévia.
+8. Usuário confirma.
+9. Sistema gera as parcelas.
+10. Sistema identifica as parcelas futuras como previstas.
+11. Sistema registra a primeira parcela conforme sua data.
+12. Sistema apresenta as parcelas na agenda.
+13. Sistema atualiza os indicadores financeiros quando parcelas forem efetivadas.
+
+---
+
+## 20. Fluxos Alternativos
+
+### A1 — Usuário altera o valor da parcela
+
+1. Sistema calcula automaticamente as parcelas.
+2. Usuário decide alterar o valor.
+3. Usuário informa o novo valor.
+4. Sistema valida a alteração.
+5. Sistema atualiza a parcela conforme a configuração escolhida.
+6. Caso necessário, a alteração é registrada como exceção.
+
+### A2 — Alteração somente desta parcela
+
+1. Usuário seleciona uma parcela.
+2. Seleciona "Alterar somente esta".
+3. Sistema altera somente a parcela.
+4. As demais permanecem inalteradas.
+
+### A3 — Alteração desta parcela e futuras
+
+1. Usuário seleciona uma parcela.
+2. Seleciona "Alterar esta e as próximas".
+3. Sistema altera a parcela selecionada.
+4. Sistema altera as parcelas futuras.
+5. Parcelas anteriores permanecem inalteradas.
+
+### A4 — Exclusão de uma parcela
+
+1. Usuário seleciona uma parcela.
+2. Seleciona "Excluir esta parcela".
+3. Sistema remove/cancela a parcela.
+4. As demais permanecem.
+
+### A5 — Exclusão desta e das futuras
+
+1. Usuário seleciona uma parcela.
+2. Seleciona "Excluir esta e as próximas".
+3. Sistema cancela a parcela selecionada.
+4. Sistema cancela as parcelas futuras.
+5. Parcelas já efetivadas permanecem no histórico.
+
+---
+
+## 21. Relatórios
+
+Os parcelamentos deverão ser apresentados nos relatórios de duas formas:
+
+### Individual
+
+Cada parcela será apresentada separadamente.
+
+```text
+Notebook
+
+Parcela 1/12 — R$ 300
+Parcela 2/12 — R$ 300
+Parcela 3/12 — R$ 300
+```
+
+### Agrupada
+
+O sistema poderá apresentar o parcelamento como uma única operação.
+
+```text
+Notebook
+Total: R$ 3.600
+12 parcelas
+```
+
+---
+
+## 22. Regras de Negócio Relacionadas
+
+**RB185 — Parcelamento de receitas e despesas**
+O sistema deverá permitir parcelamento para receitas e despesas.
+
+**RB186 — Dados obrigatórios**
+Um parcelamento deverá possuir valor total, quantidade de parcelas e data da primeira parcela.
+
+**RB187 — Cálculo automático**
+O sistema deverá calcular automaticamente o valor das parcelas.
+
+**RB188 — Alteração manual**
+O usuário poderá alterar posteriormente o valor das parcelas.
+
+**RB189 — Distribuição de centavos**
+Quando a divisão não for exata, o sistema deverá distribuir os centavos garantindo que a soma das parcelas corresponda ao valor total.
+
+**RB190 — Frequência mensal**
+Inicialmente, os parcelamentos terão frequência mensal.
+
+**RB191 — Geração automática**
+As parcelas deverão ser geradas automaticamente após a criação do parcelamento.
+
+**RB192 — Parcelas previstas**
+Parcelas futuras deverão permanecer como previstas.
+
+**RB193 — Impacto no saldo**
+Somente parcelas efetivadas deverão impactar o saldo.
+
+**RB194 — Agenda**
+As parcelas deverão aparecer individualmente na agenda.
+
+**RB195 — Identificação**
+Cada parcela deverá apresentar sua posição dentro do parcelamento.
+
+**RB196 — Progresso**
+O sistema deverá apresentar o progresso do parcelamento.
+
+**RB197 — Edição**
+O usuário poderá editar um parcelamento existente.
+
+**RB198 — Escopo da edição**
+O usuário poderá escolher entre alterar somente a parcela selecionada ou a parcela e as futuras.
+
+**RB199 — Exceções**
+Alterações individuais deverão ser tratadas como exceções.
+
+**RB200 — Exclusão**
+O usuário poderá excluir uma parcela ou uma parcela e todas as futuras.
+
+**RB201 — Histórico**
+Parcelas já efetivadas deverão permanecer no histórico quando parcelas futuras forem excluídas.
+
+**RB202 — Exclusão de parcela efetivada**
+A exclusão de uma parcela efetivada não deverá devolver automaticamente seu valor ao saldo.
+
+**RB203 — Relatórios individuais**
+Parcelamentos poderão ser visualizados parcela por parcela nos relatórios.
+
+**RB204 — Relatórios agrupados**
+Parcelamentos poderão ser visualizados de forma agrupada nos relatórios.
+
+---
+
+## 23. Requisitos Funcionais Relacionados
+
+* **RF28 — Criar parcelamento**
+* **RF29 — Calcular parcelas**
+* **RF30 — Gerar parcelas futuras**
+* **RF31 — Visualizar parcelas na agenda**
+* **RF32 — Efetivar parcela**
+* **RF33 — Acompanhar progresso do parcelamento**
+* **RF34 — Editar parcelamento**
+* **RF35 — Alterar parcela individual**
+* **RF36 — Excluir parcela**
+* **RF37 — Excluir parcela e futuras**
+* **RF38 — Visualizar parcelamento agrupado**
+* **RF39 — Visualizar parcelas individualmente**
+
+---
+
+## 24. Requisitos Não Funcionais Relacionados
+
 * **RNF03 — Integridade**
 * **RNF04 — Validação**
 * **RNF06 — Manutenibilidade**
